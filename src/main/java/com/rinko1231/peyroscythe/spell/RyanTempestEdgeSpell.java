@@ -1,7 +1,6 @@
 package com.rinko1231.peyroscythe.spell;
 
 import com.rinko1231.peyroscythe.PeyroScythe;
-import com.rinko1231.peyroscythe.config.PeyroScytheConfig;
 import com.rinko1231.peyroscythe.spellentity.TempestEdgeHProjectile;
 import com.rinko1231.peyroscythe.spellentity.TempestEdgeProjectile;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
@@ -12,7 +11,6 @@ import io.redspace.ironsspellbooks.api.util.AnimationHolder;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.RecastInstance;
 import io.redspace.ironsspellbooks.damage.SpellDamageSource;
-import io.redspace.ironsspellbooks.entity.spells.blood_slash.BloodSlashProjectile;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -22,7 +20,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Random;
 
 @AutoSpellConfig
 public class RyanTempestEdgeSpell extends AbstractSpell {
@@ -42,15 +39,14 @@ public class RyanTempestEdgeSpell extends AbstractSpell {
                 .setMinRarity(SpellRarity.EPIC)
                 .setSchoolResource(SchoolRegistry.NATURE_RESOURCE)
                 .setMaxLevel(5)
-                .setCooldownSeconds((double)60.0F)
+                .setCooldownSeconds((double)70.0F)
                 .setAllowCrafting(false)
                 .build();
-        this.manaCostPerLevel = 20;
+        this.manaCostPerLevel = 30;
         this.baseSpellPower = 8;
         this.spellPowerPerLevel = 2;
         this.castTime = 0;
-        //this.baseManaCost = 25;
-        this.baseManaCost = 100;
+        this.baseManaCost = 150;
     }
 
     public CastType getCastType() {
@@ -59,11 +55,11 @@ public class RyanTempestEdgeSpell extends AbstractSpell {
 
     @Override
     public boolean allowLooting() {
-        return false; //暂时ban了
+        return true;
     }
     public boolean isEnabled() {
         return false;
-    }
+    }//没有美工啊（
 
     public int getRecastCount(int spellLevel, LivingEntity entity) {
         return spellLevel/2 + 4;
@@ -91,7 +87,7 @@ public class RyanTempestEdgeSpell extends AbstractSpell {
         TempestEdgeProjectile tempestEdgeProjectile = new TempestEdgeProjectile(world, entity);
         tempestEdgeProjectile.setPos(entity.getEyePosition());
         tempestEdgeProjectile.shoot(entity.getLookAngle());
-        tempestEdgeProjectile.setDamage(this.getSpellPower(spellLevel, entity)*1.5f);
+        tempestEdgeProjectile.setDamage(this.getSpellPower(spellLevel, entity)*1.414f);
         world.addFreshEntity(tempestEdgeProjectile);}
         else {
             TempestEdgeHProjectile tempestEdgeHProjectile = new TempestEdgeHProjectile(world, entity);

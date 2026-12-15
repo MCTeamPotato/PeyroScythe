@@ -3,8 +3,6 @@ package com.rinko1231.peyroscythe.spellentity;
 import com.rinko1231.peyroscythe.init.EntityRegistry;
 import com.rinko1231.peyroscythe.init.NewSpellRegistry;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.damage.DamageSources;
@@ -32,8 +30,11 @@ import java.util.stream.Collectors;
 
 public class TempestEdgeProjectile extends Projectile implements AntiMagicSusceptible {
         private static final EntityDataAccessor<Float> DATA_RADIUS;
-        private static final double SPEED = (double)1.0F;
+    private static final EntityDataAccessor<Boolean> DATA_NO_AI;
+        private static final double SPEED = (double)1.1F;
         private static final int EXPIRE_TIME = 160;
+
+        private static final double MAX_DISTANCE_SQR = 64.0D * 64.0D;
         public final int animationSeed;
         private final float maxRadius;
         public AABB oldBB;
@@ -104,6 +105,7 @@ public class TempestEdgeProjectile extends Projectile implements AntiMagicSuscep
 
         protected void defineSynchedData() {
             this.getEntityData().define(DATA_RADIUS, 0.5F);
+            this.getEntityData().define(DATA_NO_AI, false);
         }
 
         public void setRadius(float newRadius) {
@@ -127,6 +129,11 @@ public class TempestEdgeProjectile extends Projectile implements AntiMagicSuscep
 
         public void tick() {
             super.tick();
+            // 测试用：原版 NoAI 标签 → 完全停滞的剑气（不移动、不成长、不过期）
+            if (this.getEntityData().get(DATA_NO_AI)) {
+                this.oldBB = this.getBoundingBox();
+                return;
+            }
             if (++this.age > EXPIRE_TIME) {
                 this.discard();
             } else {
@@ -148,9 +155,27 @@ public class TempestEdgeProjectile extends Projectile implements AntiMagicSuscep
                     }
                 }
 
-                this.setPos(this.position().add(this.getDeltaMovement()));
+                if (!this.safeMove()) {
+                    return;
+                }
                 //this.spawnParticles();
             }
+        }
+
+
+        private boolean safeMove() {
+            Entity owner = this.getOwner();
+            if (owner == null || this.distanceToSqr(owner) > MAX_DISTANCE_SQR) {
+                this.discard();
+                return false;
+            }
+            Vec3 delta = this.getDeltaMovement();
+            if (delta.lengthSqr() > 32.0D) {
+                this.discard();
+                return false;
+            }
+            this.setPos(this.position().add(delta));
+            return true;
         }
 
         public EntityDimensions getDimensions(Pose p_19721_) {
@@ -228,7 +253,12 @@ public class TempestEdgeProjectile extends Projectile implements AntiMagicSuscep
 
         }
 
-        protected boolean canHitEntity(Entity entity) {
+        /** 测试用：NoAI 召唤的停滞剑气不会随时间淡出。 */
+    public boolean isNoAiFrozen() {
+        return this.getEntityData().get(DATA_NO_AI);
+    }
+
+    protected boolean canHitEntity(Entity entity) {
             return entity != this.getOwner() && super.canHitEntity(entity);
         }
 
@@ -239,14 +269,21 @@ public class TempestEdgeProjectile extends Projectile implements AntiMagicSuscep
         protected void addAdditionalSaveData(CompoundTag pCompound) {
             super.addAdditionalSaveData(pCompound);
             pCompound.putFloat("Damage", this.damage);
+            pCompound.putBoolean("NoAI", this.getEntityData().get(DATA_NO_AI));
+            pCompound.putFloat("Radius", this.getRadius());
         }
 
         protected void readAdditionalSaveData(CompoundTag pCompound) {
             super.readAdditionalSaveData(pCompound);
             this.damage = pCompound.getFloat("Damage");
+            this.getEntityData().set(DATA_NO_AI, pCompound.getBoolean("NoAI"));
+            if (pCompound.contains("Radius")) {
+                this.setRadius(pCompound.getFloat("Radius"));
+            }
         }
 
         static {
             DATA_RADIUS = SynchedEntityData.defineId(TempestEdgeProjectile.class, EntityDataSerializers.FLOAT);
+            DATA_NO_AI = SynchedEntityData.defineId(TempestEdgeProjectile.class, EntityDataSerializers.BOOLEAN);
         }
     }

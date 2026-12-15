@@ -4,17 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 
-/**
- * 客户端白屏闪光覆盖层。
- * <p>
- * 两阶段：
- * <ul>
- *   <li>{@link #start(int, int)}：淡入到全白后一直保持（等待服务端的传送完成信号）；</li>
- *   <li>{@link #end(int)}：从当前亮度开始淡出。</li>
- * </ul>
- * 这样"传送瞬间一定是全白"，不受网络延迟影响；
- * 同时有 12 秒兜底超时，避免服务端意外没发 END 时永久白屏。
- */
+
 public final class FlashOverlay {
 
     private static final int SAFETY_TIMEOUT_TICKS = 240;

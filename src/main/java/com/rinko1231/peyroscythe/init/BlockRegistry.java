@@ -38,6 +38,14 @@ public class BlockRegistry {
     public static final RegistryObject<Item> MUNDUS_ITEM = ITEMS.register("mundus",
             () -> new BlockItem(MUNDUS_BLOCK.get(), new Item.Properties()));
 
+    // 仅用于把自定义业火动画贴图 stitch 进方块图集，不提供物品
+    public static final RegistryObject<Block> SINFIRE_FIRE = BLOCKS.register("sinfire_fire",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .noCollission()
+                    .noOcclusion()
+                    .instabreak()
+                    .noLootTable()));
+
     public static final RegistryObject<BlockEntityType<MundusBlockEntity>> MUNDUS_BE =
             BLOCK_ENTITIES.register("mundus",
                     () -> BlockEntityType.Builder.of(MundusBlockEntity::new, MUNDUS_BLOCK.get()).build(null));

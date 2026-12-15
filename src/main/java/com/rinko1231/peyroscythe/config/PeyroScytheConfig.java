@@ -22,6 +22,7 @@ public class PeyroScytheConfig {
     public static ForgeConfigSpec.BooleanValue glacierFallShowParticles;
 
     public static ForgeConfigSpec.BooleanValue deathSmokeAllowLooting;
+    public static ForgeConfigSpec.BooleanValue deathSmokeUseExecuteDamage;
     public static ForgeConfigSpec.DoubleValue deathSmokeBasicKillThreshold;
     public static ForgeConfigSpec.DoubleValue deathSmokeKillThresholdGrowthPerLevel;
     public static ForgeConfigSpec.IntValue deathSmokeErosionDuration;
@@ -166,6 +167,11 @@ public class PeyroScytheConfig {
         deathSmokeAllowLooting = BUILDER
                 .comment("Whether Death Smoke can be obtained from loot chests")
                 .define("deathSmokeAllowLooting",true);
+        deathSmokeUseExecuteDamage = BUILDER
+                .comment("true: execution uses bypass execute damage (ignores armor/resistance/totem)",
+                        "false: legacy behavior (remove effects, set health to 1, then deal at least 100 damage)",
+                        "Default is false (legacy).")
+                .define("deathSmokeUseExecuteDamage", false);
         deathSmokeBasicKillThreshold = BUILDER
                 .comment("Basic health percentage threshold to instantly kill")
                 .defineInRange("deathSmokeBasicKillThreshold", 0.04 ,0, 1);

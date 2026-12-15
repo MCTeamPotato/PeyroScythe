@@ -10,14 +10,9 @@ import java.util.function.Supplier;
 
 /**
  * 服务端 -> 客户端：控制白屏闪光。
- * <p>
  * 分两段发送，保证"传送那一刻屏幕一定是全白"：
- * 1. {@link #MODE_START}：开始淡入并一直保持纯白（时长只用于淡入）；
+ * 1. {@link #MODE_START}：开始淡入并一直保持纯白；
  * 2. 服务端真正执行传送的同一 tick 再发送 {@link #MODE_END}：开始淡出。
- * 这样即使网络有延迟，也不会出现"还没全白就被传送"。
- * <p>
- * 相比用 MobEffect 实现，这里完全由客户端覆盖层绘制，不会出现原版药水的旋转粒子，
- * 也不会在 HUD/物品栏里留下效果图标。
  */
 public class ClientboundFlashPacket {
 

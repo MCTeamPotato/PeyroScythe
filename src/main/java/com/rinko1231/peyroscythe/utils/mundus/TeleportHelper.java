@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Blocks;
@@ -29,17 +30,10 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 
-/**
- * "世界"（Mundus）的传送流程。
- * <p>
- * 流程：检索最近的村庄结构 -> 找安全落点 -> 开始白屏淡入 ->
- * 等待画面全白后传送 -> 传送同 tick 通知客户端开始淡出 -> 施加反胃（眩晕）。
- * 白屏分为 START/END 两个包，因此即使网络有延迟，传送时也一定是全白。
- */
+
 public final class TeleportHelper {
 
     private static final int FADE_IN_TICKS = 10;
-    /** 全白后再等这么多 tick 才传送，给网络延迟留余量。 */
     private static final int WHITE_HOLD_TICKS = 10;
     private static final int FADE_OUT_TICKS = 50;
 
@@ -48,19 +42,24 @@ public final class TeleportHelper {
     private TeleportHelper() {
     }
 
-    /**
-     * 把玩家传送到最近的村庄结构。
-     *
-     * @param orb 触发传送的"世界"小球，可为 null（此时仅传送、不消耗次数）
-     * @return 是否成功找到目的地并发起传送
-     */
+    //把玩家传送到最近的村庄结构。
     public static boolean tpToNearestVillage(ServerPlayer player, int searchRadius, @Nullable MundusEntity orb) {
+        return tpToNearestStructure(player, searchRadius, orb, TagsRegistry.MUNDUS_VILLAGE);
+    }
+
+    //把玩家传送到最近的圣所/支援结构。
+    public static boolean tpToNearestMundusSupport(ServerPlayer player, int searchRadius, @Nullable MundusEntity orb) {
+        return tpToNearestStructure(player, searchRadius, orb, TagsRegistry.MUNDUS_SUPPORT);
+    }
+
+    private static boolean tpToNearestStructure(ServerPlayer player, int searchRadius,
+                                                @Nullable MundusEntity orb, TagKey<Structure> structureTag) {
         ServerLevel level = player.serverLevel();
         BlockPos start = player.blockPosition();
 
         HolderSet<Structure> villages = level.registryAccess()
                 .registryOrThrow(Registries.STRUCTURE)
-                .getTag(TagsRegistry.MUNDUS_VILLAGE)
+                .getTag(structureTag)
                 .orElse(null);
 
         if (villages == null || villages.size() == 0) {
@@ -117,12 +116,12 @@ public final class TeleportHelper {
 
             player.teleportTo(level, tx, ty, tz, player.getYRot(), player.getXRot());
 
-            // 传送完成的同一 tick 才开始淡出，保证"到达时一定是全白"
+            // 传送完成的同一 tick 才开始淡出
             if (flash) {
                 PeyroMessages.sendToPlayer(ClientboundFlashPacket.end(FADE_OUT_TICKS), player);
             }
 
-            // 到达后的眩晕：原版反胃自带画面扭曲，同时关掉药水粒子避免出戏
+            // 到达后的眩晕
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0, false, false, true));
 
             level.playSound(null, tx, ty, tz, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 1.0F, 1.1F);
@@ -132,9 +131,6 @@ public final class TeleportHelper {
         return true;
     }
 
-    /**
-     * 以结构中心为基准，从中心向外一圈圈找"脚下实心、头顶两格空气、非危险方块"的落点。
-     */
     private static BlockPos findSafeLanding(ServerLevel level, BlockPos center) {
         for (int radius = 0; radius <= 8; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {

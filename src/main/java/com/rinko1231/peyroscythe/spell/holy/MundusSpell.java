@@ -86,9 +86,7 @@ public class MundusSpell extends AbstractSpell {
 
 
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        // 饰品/buff 可以把等级顶得很高，效果统一在 5 级封顶
-        int effectiveLevel = Math.min(Math.max(1, spellLevel), MundusEntity.MAX_EFFECTIVE_LEVEL);
-        float radius = this.getRadius(effectiveLevel, entity);
+        float radius = this.getRadius(spellLevel, entity);
         HitResult raycast = Utils.raycastForEntity(level, entity, 16.0F + radius * 1.5F, true);
         Vec3 center = raycast.getLocation();
         if (raycast instanceof BlockHitResult blockHitResult) {
@@ -102,14 +100,14 @@ public class MundusSpell extends AbstractSpell {
         level.playSound((Player)null, center.x, center.y, center.z, (SoundEvent)SoundRegistry.BLACK_HOLE_CAST.get(), SoundSource.AMBIENT, 4.0F, 1.0F);
 
         // 同一个施法者只保留最新的一颗"世界"投影，避免旧球残留导致念咒触发到旧位置
-        level.getEntitiesOfClass(MundusEntity.class, entity.getBoundingBox().inflate(64.0D),
+        level.getEntitiesOfClass(MundusEntity.class, entity.getBoundingBox().inflate(8.0D),
                         old -> old.getOwner() == entity)
                 .forEach(net.minecraft.world.entity.Entity::discard);
 
         MundusEntity mundusEntity = new MundusEntity(level, entity);
         mundusEntity.setRadius(radius);
         mundusEntity.moveTo(center);
-        mundusEntity.setSpellLevel(effectiveLevel);
+        mundusEntity.setSpellLevel(spellLevel);
         level.addFreshEntity(mundusEntity);
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
@@ -120,8 +118,7 @@ public class MundusSpell extends AbstractSpell {
     }
 
     private float getSearchRadius(int spellLevel) {
-        int effectiveLevel = Math.min(Math.max(1, spellLevel), MundusEntity.MAX_EFFECTIVE_LEVEL);
-        return min(32 + 32 * effectiveLevel, 160);
+        return min(32 + 32 * spellLevel, 160);
     }
 
     public AnimationHolder getCastStartAnimation() {

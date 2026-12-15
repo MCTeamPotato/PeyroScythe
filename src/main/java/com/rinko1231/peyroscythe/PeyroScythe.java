@@ -85,35 +85,7 @@ public class PeyroScythe {
         event.put(EntityRegistry.SUMMONED_BLAZE.get(),
                 SummonedBlaze.createAttributes().build());
     }
-/*
-    //世界传送
-    @SubscribeEvent
-    public void onChat(ServerChatEvent event) {
 
-        ServerPlayer player = event.getPlayer();
-
-        if (player.hasEffect(MobEffectRegistry.VIATOR_MUNDI.get())) {
-
-            String message = event.getMessage().getString().toLowerCase();
-
-            if (message.contains("ad village")) { // 前往村庄
-                int effectLevel = player.getEffect(MobEffectRegistry.VIATOR_MUNDI.get()).getAmplifier() + 1;
-                int searchRadius = min(32 + 32 * effectLevel, 160);
-                TeleportHelper.tpToNearestVillage(player, searchRadius);
-                player.removeEffect(MobEffectRegistry.VIATOR_MUNDI.get());
-                // 阻止消息继续广播到公共聊天
-                event.setCanceled(true);
-            } else if (message.contains("ad sanctum")) { // 前往圣所
-                int effectLevel = player.getEffect(MobEffectRegistry.VIATOR_MUNDI.get()).getAmplifier() + 1;
-                int searchRadius = min(32 + 32 * effectLevel, 160);
-                TeleportHelper.tpToNearestMundusSupport(player, searchRadius);
-                player.removeEffect(MobEffectRegistry.VIATOR_MUNDI.get());
-                // 阻止消息继续广播到公共聊天
-                event.setCanceled(true);
-            }
-        }
-    }
-*/
     //饰品掉落
     @SubscribeEvent
     public void onEntityDrops(LivingDropsEvent event) {
@@ -213,7 +185,7 @@ public class PeyroScythe {
             }
         }
     }
-
+/*
     //禁止下马
     @SubscribeEvent
     public void preventDismount(EntityMountEvent event) {
@@ -225,6 +197,7 @@ public class PeyroScythe {
             }
         }
     }
+    */
     @SubscribeEvent
     public void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof ServerPlayer player) {

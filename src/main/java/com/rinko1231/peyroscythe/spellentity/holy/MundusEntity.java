@@ -29,10 +29,7 @@ import java.util.List;
 
 public class MundusEntity extends Projectile implements AntiMagicSusceptible {
 
-    /**
-     * 效果等级上限。Iron's 的饰品/buff 可以把法术等级顶到配置上限以上，
-     * 所以"世界"的搜索半径、剩余次数、旅者等级统一在 5 级封顶，避免无限成长。
-     */
+    //在 5 级封顶，避免无限成长。
     public static final int MAX_EFFECTIVE_LEVEL = 5;
 
     private static final int BASE_LIFETIME_TICKS = 300;
@@ -99,19 +96,19 @@ public class MundusEntity extends Projectile implements AntiMagicSusceptible {
     }
 
     public int getUses() {
-        return Math.min(MAX_EFFECTIVE_LEVEL, Math.max(0, this.entityData.get(DATA_USES)));
+        return this.entityData.get(DATA_USES);
     }
 
     public void setUses(int uses) {
-        this.entityData.set(DATA_USES, Math.min(Math.max(0, uses), MAX_EFFECTIVE_LEVEL));
+        this.entityData.set(DATA_USES, Math.max(0, uses));
     }
 
     public int getMaxUses() {
-        return Math.min(MAX_EFFECTIVE_LEVEL, Math.max(1, this.entityData.get(DATA_MAX_USES)));
+        return Math.max(1, this.entityData.get(DATA_MAX_USES));
     }
 
     public void setMaxUses(int maxUses) {
-        this.entityData.set(DATA_MAX_USES, Math.min(Math.max(1, maxUses), MAX_EFFECTIVE_LEVEL));
+        this.entityData.set(DATA_MAX_USES, Math.max(1, maxUses));
     }
 
     public boolean consumeUse() {
@@ -180,15 +177,13 @@ public class MundusEntity extends Projectile implements AntiMagicSusceptible {
             this.setRadius(tag.getFloat("Radius"));
         }
         if (tag.contains("SpellLevel")) {
-            this.entityData.set(DATA_SPELL_LEVEL,
-                    Math.min(Math.max(1, tag.getInt("SpellLevel")), MAX_EFFECTIVE_LEVEL));
+            this.entityData.set(DATA_SPELL_LEVEL, Math.max(1, tag.getInt("SpellLevel")));
         }
         if (tag.contains("MaxUses")) {
-            this.entityData.set(DATA_MAX_USES,
-                    Math.min(Math.max(1, tag.getInt("MaxUses")), MAX_EFFECTIVE_LEVEL));
+            this.entityData.set(DATA_MAX_USES, Math.max(1, tag.getInt("MaxUses")));
         }
         if (tag.contains("Uses")) {
-            this.entityData.set(DATA_USES, Math.min(Math.max(0, tag.getInt("Uses")), MAX_EFFECTIVE_LEVEL));
+            this.entityData.set(DATA_USES, Math.max(0, tag.getInt("Uses")));
         }
         super.readAdditionalSaveData(tag);
     }
@@ -230,7 +225,7 @@ public class MundusEntity extends Projectile implements AntiMagicSusceptible {
             return;
         }
 
-        // 缓慢绕圈的金色光点（贴合新的小尺寸视觉）
+        // 缓慢绕圈的金色光点
         if (this.tickCount % 4 == 0) {
             double angle = this.tickCount * 0.35D;
             double r = 0.45D;

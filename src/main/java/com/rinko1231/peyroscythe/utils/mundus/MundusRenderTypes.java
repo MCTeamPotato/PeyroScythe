@@ -51,10 +51,7 @@ public class MundusRenderTypes extends RenderType {
                         .createCompositeState(true));
     }
 
-    /**
-     * 发光球体用的加色混合渲染类型：带贴图、无光照、双面、不写深度。
-     * 适合做圣光/光晕/符文环这类“自发光”元素。
-     */
+
     public static RenderType getMundusGlow(ResourceLocation texture) {
         return create("mundus_glow_" + texture.getPath().replace('/', '_'),
                 DefaultVertexFormat.POSITION_COLOR_TEX,

@@ -4,22 +4,18 @@ import com.rinko1231.peyroscythe.init.EntityRegistry;
 import com.rinko1231.peyroscythe.init.NewSpellRegistry;
 import com.rinko1231.peyroscythe.init.TagsRegistry;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
 import io.redspace.ironsspellbooks.entity.spells.AbstractShieldEntity;
 import io.redspace.ironsspellbooks.entity.spells.ShieldPart;
-import io.redspace.ironsspellbooks.entity.spells.blood_slash.BloodSlashProjectile;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -36,8 +32,11 @@ import java.util.stream.Collectors;
 
 public class TempestEdgeHProjectile extends Projectile implements AntiMagicSusceptible {
     private static final EntityDataAccessor<Float> DATA_RADIUS;
-    private static final double SPEED = (double)1.0F;
+    private static final EntityDataAccessor<Boolean> DATA_NO_AI;
+    private static final double SPEED = (double)1.1F;
     private static final int EXPIRE_TIME = 160;
+
+    private static final double MAX_DISTANCE_SQR = 64.0D * 64.0D;
     public final int animationSeed;
     private final float maxRadius;
     public AABB oldBB;
@@ -81,6 +80,7 @@ public class TempestEdgeHProjectile extends Projectile implements AntiMagicSusce
 
     protected void defineSynchedData() {
         this.getEntityData().define(DATA_RADIUS, 0.5F);
+        this.getEntityData().define(DATA_NO_AI, false);
     }
 
     public void setRadius(float newRadius) {
@@ -104,6 +104,11 @@ public class TempestEdgeHProjectile extends Projectile implements AntiMagicSusce
 
     public void tick() {
         super.tick();
+        // 测试用 → 完全停滞的剑气
+        if (this.getEntityData().get(DATA_NO_AI)) {
+            this.oldBB = this.getBoundingBox();
+            return;
+        }
         if (++this.age > EXPIRE_TIME) {
             this.discard();
         } else {
@@ -125,9 +130,27 @@ public class TempestEdgeHProjectile extends Projectile implements AntiMagicSusce
                 }
             }
 
-            this.setPos(this.position().add(this.getDeltaMovement()));
+            if (!this.safeMove()) {
+                return;
+            }
             //this.spawnParticles();
         }
+    }
+
+
+    private boolean safeMove() {
+        Entity owner = this.getOwner();
+        if (owner == null || this.distanceToSqr(owner) > MAX_DISTANCE_SQR) {
+            this.discard();
+            return false;
+        }
+        Vec3 delta = this.getDeltaMovement();
+        if (delta.lengthSqr() > 32.0D) { //速度不能太快
+            this.discard();
+            return false;
+        }
+        this.setPos(this.position().add(delta));
+        return true;
     }
 
     public EntityDimensions getDimensions(Pose p_19721_) {
@@ -147,7 +170,7 @@ public class TempestEdgeHProjectile extends Projectile implements AntiMagicSusce
     private void damageEntity(Entity entity) {
         if (!this.victims.contains(entity)) {
             if (entity.isOnFire() || entity.isFullyFrozen())
-                DamageSources.applyDamage(entity, this.damage * 1.5f, (NewSpellRegistry.RYAN_TEMPEST_EDGE.get()).getDamageSource(this, this.getOwner()));
+                DamageSources.applyDamage(entity, this.damage * 1.414f, (NewSpellRegistry.RYAN_TEMPEST_EDGE.get()).getDamageSource(this, this.getOwner()));
             else DamageSources.applyDamage(entity, this.damage, (NewSpellRegistry.RYAN_TEMPEST_EDGE.get()).getDamageSource(this, this.getOwner()));
             this.victims.add(entity);
         }
@@ -175,6 +198,11 @@ public class TempestEdgeHProjectile extends Projectile implements AntiMagicSusce
             }
         }
 
+    }
+
+    /** 测试用：NoAI 召唤的停滞剑气不会随时间淡出。 */
+    public boolean isNoAiFrozen() {
+        return this.getEntityData().get(DATA_NO_AI);
     }
 
     protected boolean canHitEntity(Entity entity) {
@@ -228,14 +256,21 @@ public class TempestEdgeHProjectile extends Projectile implements AntiMagicSusce
     protected void addAdditionalSaveData(CompoundTag pCompound) {
         super.addAdditionalSaveData(pCompound);
         pCompound.putFloat("Damage", this.damage);
+        pCompound.putBoolean("NoAI", this.getEntityData().get(DATA_NO_AI));
+        pCompound.putFloat("Radius", this.getRadius());
     }
 
     protected void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
         this.damage = pCompound.getFloat("Damage");
+        this.getEntityData().set(DATA_NO_AI, pCompound.getBoolean("NoAI"));
+        if (pCompound.contains("Radius")) {
+            this.setRadius(pCompound.getFloat("Radius"));
+        }
     }
 
     static {
-        DATA_RADIUS = SynchedEntityData.defineId(BloodSlashProjectile.class, EntityDataSerializers.FLOAT);
+        DATA_RADIUS = SynchedEntityData.defineId(TempestEdgeHProjectile.class, EntityDataSerializers.FLOAT);
+        DATA_NO_AI = SynchedEntityData.defineId(TempestEdgeHProjectile.class, EntityDataSerializers.BOOLEAN);
     }
 }

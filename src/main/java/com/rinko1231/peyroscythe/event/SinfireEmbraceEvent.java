@@ -29,7 +29,6 @@ public class SinfireEmbraceEvent {
         if (current != null) {
             int newDuration = current.getDuration() + 100; // 延长5秒
             killer.addEffect(new MobEffectInstance(MobEffectRegistry.SINFIRE_EMBRACE.get(), newDuration, current.getAmplifier()));
-            killer.setRemainingFireTicks(newDuration);
         }
     }
 }
