@@ -90,7 +90,8 @@ public class SinfireEmbraceEffect extends MagicMobEffect {
 
     @Override
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-        return true; // 每 tick 都执行
+
+        return duration % 20 == 0;
     }
 
     @Override

@@ -245,10 +245,10 @@ public class PeyroScytheConfig {
                 .defineInRange("sinfireEmbraceDurationGrowthPerLevel", 4,0, Integer.MAX_VALUE);
         sinfireEmbraceHealBasicRatio = BUILDER
                 .comment("Base heal ratio from Sinfire Embrace Effect")
-                .defineInRange("sinfireEmbraceHealBasicRatio", 0.05 ,0, Integer.MAX_VALUE);
+                .defineInRange("sinfireEmbraceHealBasicRatio", 0.1 ,0, Integer.MAX_VALUE);
         sinfireEmbraceHealRatioGrowthPerLevel = BUILDER
                 .comment("Heal ratio growth per level from Sinfire Embrace Effect")
-                .defineInRange("sinfireEmbraceHealRatioGrowthPerLevel", 0.0025,0, Integer.MAX_VALUE);
+                .defineInRange("sinfireEmbraceHealRatioGrowthPerLevel", 0.05,0, Integer.MAX_VALUE);
         sinfireEmbraceEffectFirePowerBoostBasicRatio = BUILDER
                 .comment("Base Fire Spell Power boost ratio from Sinfire Embrace Effect")
                 .defineInRange("sinfireEmbraceEffectFirePowerBoostBasicRatio", 0.1 ,0, Integer.MAX_VALUE);
