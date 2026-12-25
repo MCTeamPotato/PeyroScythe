@@ -52,7 +52,7 @@ public class PeyroScythe {
 
         modContainer.registerConfig(ModConfig.Type.COMMON, PeyroScytheConfig.SPEC,"PeyroScytheConfig.toml");
         itemRegistry.ITEMS.register(modEventBus);
-        //BlockRegistry.register(modEventBus);
+        BlockRegistry.register(modEventBus);
         TabInit.TABS.register(modEventBus);
         NeoForge.EVENT_BUS.register(this);
         EntityRegistry.register(modEventBus);

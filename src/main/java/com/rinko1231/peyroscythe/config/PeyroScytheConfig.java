@@ -22,6 +22,7 @@ public class PeyroScytheConfig {
     public static ModConfigSpec.BooleanValue glacierFallShowParticles;
 
     public static ModConfigSpec.BooleanValue deathSmokeAllowLooting;
+    public static ModConfigSpec.BooleanValue deathSmokeUseExecuteDamage;
     public static ModConfigSpec.DoubleValue deathSmokeBasicKillThreshold;
     public static ModConfigSpec.DoubleValue deathSmokeKillThresholdGrowthPerLevel;
     public static ModConfigSpec.IntValue deathSmokeErosionDuration;
@@ -83,6 +84,7 @@ public class PeyroScytheConfig {
 
     public static ModConfigSpec.BooleanValue mundusAllowLooting;
     public static ModConfigSpec.BooleanValue mundusFlashbanged;
+    public static ModConfigSpec.ConfigValue<String> mundusIncantation;
 
     public static ModConfigSpec.BooleanValue chaosCradleAllowLooting;
     public static ModConfigSpec.IntValue chaosCradleAbyssalMudBaseDuration;
@@ -104,14 +106,14 @@ public class PeyroScytheConfig {
     public static ModConfigSpec.DoubleValue blackFlameWingsMovementSpeedBoostRatio;
 
     public static ModConfigSpec.BooleanValue blackFireballAllowLooting;
-
+/*
     public static ModConfigSpec.DoubleValue iceJudgementATK;
     public static ModConfigSpec.DoubleValue iceJudgementSPD;
     public static ModConfigSpec.DoubleValue captainGregScytheATK;
     public static ModConfigSpec.DoubleValue captainGregScytheSPD;
     public static ModConfigSpec.DoubleValue captainGregLanceATK;
     public static ModConfigSpec.DoubleValue captainGregLanceSPD;
-
+*/
     public static ModConfigSpec.BooleanValue entityDropKnightMedal;
     public static ModConfigSpec.BooleanValue entityDropWintermoonHeart;
     public static ModConfigSpec.DoubleValue entityDropCuriosItemPossibility;
@@ -164,6 +166,11 @@ public class PeyroScytheConfig {
         deathSmokeAllowLooting = BUILDER
                 .comment("Whether Death Smoke can be obtained from loot chests")
                 .define("deathSmokeAllowLooting",true);
+        deathSmokeUseExecuteDamage = BUILDER
+                .comment("true: execution uses bypass execute damage (ignores armor/resistance/totem)",
+                        "false: legacy behavior (remove effects, set health to 1, then deal at least 100 damage)",
+                        "Default is false (legacy).")
+                .define("deathSmokeUseExecuteDamage", false);
         deathSmokeBasicKillThreshold = BUILDER
                 .comment("Basic health percentage threshold to instantly kill")
                 .defineInRange("deathSmokeBasicKillThreshold", 0.04 ,0, 1);
@@ -377,6 +384,10 @@ public class PeyroScytheConfig {
                 .comment("Whether The Mundus will Flashbanged Teleporting player")
                 .define("mundusFlashbanged", true);
 
+        mundusIncantation = BUILDER
+                .comment("The word a player must say in chat while standing near the Mundus orb to trigger the teleport (case-insensitive)")
+                .define("mundusIncantation", "mundus");
+
         BUILDER.pop();
 
         BUILDER.push("Chaos Cradle Spell");
@@ -459,7 +470,8 @@ public class PeyroScytheConfig {
 
 
         BUILDER.pop();
-
+        //可恶的组件，整合包作者还是用KJS比较好？
+/*
         BUILDER.push("Weapons");
 
        iceJudgementATK = BUILDER
@@ -478,7 +490,7 @@ public class PeyroScytheConfig {
                 .defineInRange("captainGregLanceSPD", -1.33F ,-10, 0);
 
         BUILDER.pop();
-
+*/
         BUILDER.push("Made In Heaven Spell");
 
         madeInHeavenAccelFactors = BUILDER

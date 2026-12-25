@@ -2,7 +2,7 @@ package com.rinko1231.peyroscythe.spell.fire;
 
 import com.rinko1231.peyroscythe.PeyroScythe;
 import com.rinko1231.peyroscythe.config.PeyroScytheConfig;
-import com.rinko1231.peyroscythe.init.MobEffectRegistry;
+import com.rinko1231.peyroscythe.effect.SinfireEmbraceEffect;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
@@ -12,7 +12,6 @@ import io.redspace.ironsspellbooks.api.util.Utils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
@@ -81,20 +80,8 @@ public class SinfireEmbraceSpell extends AbstractSpell {
     public void onCast(Level level, int spellLevel, LivingEntity caster,
                        CastSource castSource, MagicData playerMagicData) {
 
-        // 必须已经着火才施加业火焚身
-        if (!caster.isOnFire()) {
-            // 如果你希望施法时自动点燃，可以在这里加
-            caster.setRemainingFireTicks(getEffectDuration(spellLevel, caster) *20);
-
-        }
-
-        caster.addEffect(new MobEffectInstance(
-                MobEffectRegistry.SINFIRE_EMBRACE,
-                getEffectDuration(spellLevel, caster) * 20,
-                spellLevel - 1,
-                false, false, true
-        ));
-
+        // 点燃/刷新业火；火焰免疫会被拒绝
+        SinfireEmbraceEffect.apply(caster, getEffectDuration(spellLevel, caster) * 20, spellLevel - 1);
         super.onCast(level, spellLevel, caster, castSource, playerMagicData);
     }
 

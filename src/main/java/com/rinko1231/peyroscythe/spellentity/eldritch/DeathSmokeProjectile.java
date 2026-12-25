@@ -136,9 +136,15 @@ public class DeathSmokeProjectile extends AbstractConeProjectile {
                         float healthPct = entity.getHealth() / entity.getMaxHealth();
 
                         if (healthPct <= killThreshold) {
-                            entity.removeAllEffects();//避免庇护
-                            if(entity.getHealth()>1F) entity.setHealth(1F); // 防止假死
-                            DamageSources.applyDamage(target, MyUtils.minCap(100, entity.getMaxHealth()), NewSpellRegistry.DEATH_SMOKE_SPELL.get().getDamageSource(this, this.getOwner()));
+                            if (!PeyroScytheConfig.deathSmokeUseExecuteDamage.get()) {
+                                // 原机制：清理效果、压到 1 血，再给一个不低于 100 的伤害
+                                entity.removeAllEffects();//避免庇护
+                                if(entity.getHealth()>1F) entity.setHealth(1F); // 防止假死
+                                DamageSources.applyDamage(target, MyUtils.minCap(100, entity.getMaxHealth()), NewSpellRegistry.DEATH_SMOKE_SPELL.get().getDamageSource(this, this.getOwner()));
+                            } else {
+                                // 自带 bypass 标签的处决伤害：无视护甲/抗性/保护/盾牌/无敌帧/图腾，且不损耗装备耐久
+                                PeyroDamageTypes.execute(entity, this, this.getOwner());
+                            }
                         }
                     }
                 }

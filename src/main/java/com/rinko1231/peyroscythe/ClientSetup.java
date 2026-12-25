@@ -1,5 +1,6 @@
 package com.rinko1231.peyroscythe;
 
+import com.rinko1231.peyroscythe.client.FlashOverlay;
 import com.rinko1231.peyroscythe.init.EntityRegistry;
 
 import com.rinko1231.peyroscythe.init.PeyroParticleRegistry;
@@ -26,6 +27,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 
@@ -44,7 +46,7 @@ public class ClientSetup {
         event.registerEntityRenderer(EntityRegistry.ICY_COMET.get(), (context) -> new IcyCometRenderer(context, 1.5F));
         //event.registerEntityRenderer(EntityRegistry.ICE_TOMB.get(), IceTombRenderer::new);
         event.registerEntityRenderer(EntityRegistry.FROST_FOG.get(), NoopRenderer::new);
-        //event.registerEntityRenderer(EntityRegistry.MUNDUS.get(), MundusRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.MUNDUS.get(), MundusRenderer::new);
         event.registerEntityRenderer(EntityRegistry.HOLY_LANCE_PROJECTILE.get(), HolyLanceRenderer::new);
         //event.registerEntityRenderer(EntityRegistry.TEMPEST_EDGE_PROJECTILE.get(), TempestEdgeRenderer::new);
         //event.registerEntityRenderer(EntityRegistry.TEMPEST_EDGE_H_PROJECTILE.get(), TempestEdgeHRenderer::new);
@@ -83,6 +85,14 @@ public class ClientSetup {
         event.registerBlockEntityRenderer(BlockRegistry.MUNDUS_BE.get(), MundusBlockRenderer::new);
     }
     */
+
+    @SubscribeEvent
+    public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+        // 白屏闪光由网络包驱动（ClientboundFlashPacket），不依赖 MobEffect，
+        // 因此不会出现原版药水粒子和 HUD 效果图标。
+        event.registerAboveAll(com.rinko1231.peyroscythe.PeyroScythe.id("mundus_flash"),
+                (guiGraphics, deltaTracker) -> FlashOverlay.render(guiGraphics));
+    }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.AddLayers event) {

@@ -12,6 +12,7 @@ import com.rinko1231.peyroscythe.spellentity.ender.MadeInHeavenProjectile;
 import com.rinko1231.peyroscythe.spellentity.ender.MadeInHeavenRealProjectile;
 import com.rinko1231.peyroscythe.spellentity.holy.GoldenBellEntity;
 import com.rinko1231.peyroscythe.spellentity.holy.HolyLanceProjectile;
+import com.rinko1231.peyroscythe.spellentity.holy.MundusEntity;
 
 import com.rinko1231.peyroscythe.spellentity.holy.NeroHolyRayVisualEntity;
 import com.rinko1231.peyroscythe.spellentity.ice.*;
@@ -84,7 +85,6 @@ public class EntityRegistry {
                     .sized(4.0F, 1.2F)
                     .clientTrackingRange(64)
                     .build(PeyroScythe.id("abyss_mud").toString()));
-    /*
     public static final DeferredHolder<EntityType<?>, EntityType<MundusEntity>> MUNDUS =
             ENTITIES.register("mundus",
                     () -> EntityType.Builder.<MundusEntity>of(MundusEntity::new, MobCategory.MISC)
@@ -92,7 +92,6 @@ public class EntityRegistry {
                             .clientTrackingRange(64)
                             .build((PeyroScythe.id(
                                     "mundus")).toString()));
-    */
     public static final DeferredHolder<EntityType<?>, EntityType<HolyLanceProjectile>> HOLY_LANCE_PROJECTILE =
             ENTITIES.register("holy_lance",
                     () -> EntityType.Builder.<HolyLanceProjectile>of(HolyLanceProjectile::new, MobCategory.MISC)

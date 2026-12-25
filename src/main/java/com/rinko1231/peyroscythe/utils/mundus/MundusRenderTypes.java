@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 
 
 public class MundusRenderTypes extends RenderType {
@@ -48,5 +49,25 @@ public class MundusRenderTypes extends RenderType {
                         .setLayeringState(VIEW_OFFSET_Z_LAYERING)
                         .setOutputState(PARTICLES_TARGET)
                         .createCompositeState(true));
+    }
+
+    private static final ShaderStateShard MUNDUS_GLOW_SHADER =
+            new ShaderStateShard(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader);
+
+    public static RenderType getMundusGlow(ResourceLocation texture) {
+        return create("mundus_glow_" + texture.getPath().replace('/', '_'),
+                DefaultVertexFormat.POSITION_TEX_COLOR,
+                VertexFormat.Mode.QUADS,
+                256,
+                false,
+                true,
+                CompositeState.builder()
+                        .setShaderState(MUNDUS_GLOW_SHADER)
+                        .setTextureState(new TextureStateShard(texture, false, false))
+                        .setTransparencyState(ADDITIVE_TRANSPARENCY)
+                        .setCullState(NO_CULL)
+                        .setLightmapState(NO_LIGHTMAP)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .createCompositeState(false));
     }
 }

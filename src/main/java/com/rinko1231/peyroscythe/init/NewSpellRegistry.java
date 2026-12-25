@@ -9,6 +9,7 @@ import com.rinko1231.peyroscythe.spell.fire.SummonBlazeSpell;
 import com.rinko1231.peyroscythe.spell.holy.HolyLanceSpell;
 import com.rinko1231.peyroscythe.spell.holy.HolyBellSpell;
 
+import com.rinko1231.peyroscythe.spell.holy.MundusSpell;
 import com.rinko1231.peyroscythe.spell.holy.NeroHolyRaySpell;
 import com.rinko1231.peyroscythe.spell.ice.FrostHellSpell;
 import com.rinko1231.peyroscythe.spell.ice.GlacierSpell;
@@ -45,7 +46,7 @@ public class NewSpellRegistry {
             SPELLS.register("icy_comet_rain", IcyCometRainSpell::new);
     public static final Supplier<AbstractSpell> NERO_HOLY_RAY =
             SPELLS.register("nero_holy_ray", NeroHolyRaySpell::new);
-    //public static final Supplier<AbstractSpell> MUNDUS = SPELLS.register("mundus", MundusSpell::new);
+    public static final Supplier<AbstractSpell> MUNDUS = SPELLS.register("mundus", MundusSpell::new);
     public static final Supplier<AbstractSpell> HOLY_LANCE =
             SPELLS.register("holy_lance", HolyLanceSpell::new);
     //public static final Supplier<AbstractSpell> RYAN_TEMPEST_EDGE = SPELLS.register("ryan_tempest_edge",RyanTempestEdgeSpell::new);

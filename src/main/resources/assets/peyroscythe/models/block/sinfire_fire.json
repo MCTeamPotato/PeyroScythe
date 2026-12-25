@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "peyroscythe:block/sinfire/fire_0"
+  }
+}
