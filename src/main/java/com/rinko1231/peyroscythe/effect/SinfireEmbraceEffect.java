@@ -117,7 +117,7 @@ public class SinfireEmbraceEffect extends MagicMobEffect {
 
     @Override
     public boolean isDurationEffectTick(int duration, int amplifier) {
-        return true; // 每 tick 都执行
+        return duration % 20 == 0;//每秒才检查，避免回太多
     }
 
     @Override
